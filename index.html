@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Aanchal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #d90429;
+            --heart-color: #ffccd5;
+            --bg-color: #fff5f5;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            margin: 0;
+            overflow-x: hidden;
+            background-color: var(--bg-color);
+            
+            /* CUTE PALE HEARTS BACKGROUND */
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 50.35l-1.45-1.32C43.4 44.36 40 41.28 40 37.5 40 34.42 42.42 32 45.5 32c1.74 0 3.41.81 4.5 2.09C51.09 32.81 52.76 32 54.5 32 57.58 32 60 34.42 60 37.5c0 3.78-3.4 6.86-8.55 11.54L50 50.35z' fill='%23ffccd5' fill-opacity='0.6'/%3E%3C/svg%3E");
+            background-size: 100px 100px;
+            
+            color: #333;
+            transition: background-color 0.5s;
+        }
+
+        /* --- ENVELOPE OVERLAY --- */
+        #envelope-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            background-image: inherit;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .envelope {
+            background: white;
+            width: 320px;
+            height: 220px;
+            border: 2px solid #333;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .envelope:hover { transform: scale(1.05); }
+
+        .stamp {
+            position: absolute;
+            top: 15px; right: 15px;
+            width: 40px; height: 50px;
+            border: 2px dotted #d90429;
+            opacity: 0.5;
+        }
+
+        /* --- MAIN CONTENT --- */
+        #main-content {
+            opacity: 0;
+            display: none;
+            transition: opacity 1s ease-in;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 { font-size: 2.2rem; color: var(--primary); margin-bottom: 10px; }
+        p { font-size: 1.1rem; line-height: 1.6; color: #555; }
+
+        /* TIMELINE (Connecting Line) */
+        .timeline {
+            position: relative;
+            margin: 60px 0;
+            padding-left: 30px;
+            border-left: 2px dashed #ffb3c1;
+        }
+
+        .photo-card {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            margin-bottom: 60px; /* Space between photos */
+            margin-left: 20px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.08);
+            width: 85%;
+            position: relative;
+            border: 1px solid #eee;
+        }
+
+        /* The Heart Dot on the timeline */
+        .photo-card::before {
+            content: '❤️';
+            position: absolute;
+            left: -53px;
+            top: 50%;
+            font-size: 1.2rem;
+            background: var(--bg-color);
+        }
+
+        .photo-card img { width: 100%; border-radius: 2px; display: block; }
+        
+        /* Rotations for "Messy" look */
+        .photo-card:nth-child(1) { transform: rotate(-2deg); }
+        .photo-card:nth-child(2) { transform: rotate(2deg); }
+        .photo-card:nth-child(3) { transform: rotate(-1.5deg); }
+        .photo-card:nth-child(4) { transform: rotate(1.5deg); }
+        .photo-card:nth-child(5) { transform: rotate(-1deg); }
+
+        .caption {
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #333;
+            font-family: 'Courier Prime', monospace;
+            font-weight: bold;
+        }
+
+        /* --- THE BIG SPACER --- */
+        .scroll-spacer {
+            height: 30vh; /* 30% of screen height gap */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            font-size: 0.9rem;
+        }
+
+        /* --- QUESTION CARD --- */
+        .ask-card {
+            background: white;
+            border: 2px solid var(--primary);
+            padding: 50px 30px;
+            text-align: center;
+            box-shadow: 10px 10px 0px rgba(217, 4, 41, 0.1);
+            margin-bottom: 100px;
+        }
+
+        .btn-group {
+            margin-top: 40px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 12px 40px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.1rem;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            font-weight: 700;
+            background: transparent;
+            color: var(--primary);
+        }
+
+        .yes-btn { background-color: var(--primary); color: white; }
+        .yes-btn:hover { background-color: #b00020; transform: translateY(-2px); }
+        
+        .no-btn { background-color: white; color: #333; border-color: #333; position: relative; }
+
+        #success-message { display: none; text-align: center; margin-top: 50px; margin-bottom: 100px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="envelope-overlay" onclick="openMail()">
+        <div class="envelope">
+            <div class="stamp"></div>
+            <p style="font-size: 0.8rem; margin-bottom: 10px; letter-spacing: 1px;">SPECIAL DELIVERY</p>
+            <p style="font-size: 1.1rem; color: var(--primary); font-weight: bold; line-height: 1.4;">
+                To: the PRETTIEST GIRL<br>in the WORLDDD
+            </p>
+            <p style="font-size: 0.8rem; margin-top: 20px; opacity: 0.5;">(Tap to open)</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1>hi aanchal</h1>
+            <p>i wanted to send you something special...</p>
+        </div>
+
+        <div class="timeline">
+            
+            <div class="photo-card">
+                <img src="pic1.jpg" onerror="this.src='https://placehold.co/400x300/e0e0e0/white?text=Memory+1'">
+                <div class="caption">i know we've been going through a lot</div>
+            </div>
+
+            <div class="photo-card">
+                <img src="pic2.jpg" onerror="this.src='https://placehold.co/400x300/e0e0e0/white?text=Memory+2'">
+                <div class="caption">but its okay because</div>
+            </div>
+
+            <div class="photo-card">
+                <img src="pic3.jpg" onerror="this.src='https://placehold.co/400x300/e0e0e0/white?text=Memory+3'">
+                <div class="caption">you make my life special</div>
+            </div>
+
+            <div class="photo-card">
+                <img src="pic4.jpg" onerror="this.src='https://placehold.co/400x300/e0e0e0/white?text=Memory+4'">
+                <div class="caption">and you light it up like noone else does</div>
+            </div>
+
+            <div class="photo-card">
+                <img src="pic5.jpg" onerror="this.src='https://placehold.co/400x300/e0e0e0/white?text=Memory+5'">
+                <div class="caption">and you're the most beautiful person i've ever seen. you complete me my love.</div>
+            </div>
+
+        </div>
+
+        <div class="scroll-spacer">
+            <p>... keep scrolling ...</p>
+        </div>
+
+        <div class="ask-card" id="question-card">
+            <p style="font-size: 1.1rem;">a question i've never really asked before...</p>
+            <p style="font-size: 1.5rem; font-weight: bold; color: var(--primary); margin-top: 30px;">
+                will you be my valentine meri jaan? (i dare you to click no)
+            </p>
+
+            <div class="btn-group">
+                <button class="yes-btn" onclick="acceptLove()">YES</button>
+                <button class="no-btn" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div id="success-message">
+            <h1>YAYYY!</h1>
+            <p>(you didn't really have a choice)</p>
+            <p>i love you so much.</p>
+            <p style="margin-top: 30px; opacity: 0.8; font-size: 0.9rem;">
+                (i'll see you next weekend. just kidding. can we have a movie night together?)
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // OPEN ENVELOPE
+        function openMail() {
+            const overlay = document.getElementById('envelope-overlay');
+            const main = document.getElementById('main-content');
+            
+            overlay.style.transition = "opacity 0.8s ease";
+            overlay.style.opacity = '0';
+            
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                main.style.display = 'block';
+                setTimeout(() => { main.style.opacity = '1'; }, 50);
+            }, 800);
+        }
+
+        // CONFETTI
+        function acceptLove() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#d90429', '#ffccd5'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#d90429', '#ffccd5'] });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            document.getElementById('question-card').style.display = 'none';
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('noBtn').style.display = 'none';
+        }
+
+        // FLYING BUTTON
+        const noBtn = document.getElementById('noBtn');
+
+        function moveButton() {
+            const maxWidth = window.innerWidth - noBtn.offsetWidth;
+            const maxHeight = window.innerHeight - noBtn.offsetHeight;
+            const randomX = Math.random() * maxWidth;
+            const randomY = Math.random() * maxHeight;
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+    </script>
+</body>
+</html>
